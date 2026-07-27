@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/example/currency-rate/internal/domain"
+	"github.com/burdeinyi/currency_rate/internal/domain"
 )
 
 type RateQuote struct {

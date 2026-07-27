@@ -3,7 +3,7 @@ package application
 import (
 	"context"
 	"errors"
-	"github.com/example/currency-rate/internal/domain"
+	"github.com/burdeinyi/currency_rate/internal/domain"
 	"math/big"
 	"testing"
 	"time"

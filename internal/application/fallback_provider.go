@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/example/currency-rate/internal/domain"
+	"github.com/burdeinyi/currency_rate/internal/domain"
 )
 
 // FallbackProvider tries the secondary source only when the primary fails.

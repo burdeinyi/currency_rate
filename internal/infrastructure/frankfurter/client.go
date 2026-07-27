@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/example/currency-rate/internal/application"
-	"github.com/example/currency-rate/internal/domain"
+	"github.com/burdeinyi/currency_rate/internal/application"
+	"github.com/burdeinyi/currency_rate/internal/domain"
 )
 
 const providerName = "Frankfurter"

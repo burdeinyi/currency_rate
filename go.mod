@@ -1,3 +1,3 @@
-module github.com/example/currency-rate
+module github.com/burdeinyi/currency_rate
 
 go 1.26
