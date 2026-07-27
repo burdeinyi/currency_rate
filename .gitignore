@@ -2,5 +2,5 @@
 .idea/
 .env
 bin/
-api
+/api
 coverage.out
