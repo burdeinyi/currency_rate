@@ -1,0 +1,95 @@
+openapi: 3.1.0
+info:
+  title: Currency Rate API
+  version: 1.1.0
+  description: Convert ISO 4217 currencies using the latest or a historical provider rate.
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/convert:
+    get:
+      summary: Convert one amount to one currency
+      parameters:
+        - $ref: '#/components/parameters/amount'
+        - $ref: '#/components/parameters/from'
+        - $ref: '#/components/parameters/to'
+        - $ref: '#/components/parameters/date'
+      responses:
+        '200':
+          description: Conversion completed
+          content: { application/json: { schema: { $ref: '#/components/schemas/Conversion' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { description: Currency pair is unsupported }
+        '502': { description: Rate provider unavailable }
+  /v1/convert/batch:
+    get:
+      summary: Convert one amount to up to 50 target currencies
+      description: Target codes are a comma-separated `to` parameter. Results are returned in input order; one unavailable pair does not fail the remaining conversions.
+      parameters:
+        - $ref: '#/components/parameters/amount'
+        - $ref: '#/components/parameters/from'
+        - name: to
+          in: query
+          required: true
+          schema: { type: string, example: EUR,GBP,JPY }
+        - $ref: '#/components/parameters/date'
+      responses:
+        '200':
+          description: Batch processed
+          content: { application/json: { schema: { $ref: '#/components/schemas/BatchConversion' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /v1/currencies:
+    get:
+      summary: List currencies supported by the provider
+      responses:
+        '200': { description: Supported currencies }
+        '502': { description: Rate provider unavailable }
+  /healthz:
+    get:
+      summary: Liveness check
+      responses: { '200': { description: Service is running } }
+components:
+  parameters:
+    amount: { name: amount, in: query, required: true, schema: { type: string, example: '100.25' } }
+    from: { name: from, in: query, required: true, schema: { type: string, pattern: '^[A-Z]{3}$', example: USD } }
+    to: { name: to, in: query, required: true, schema: { type: string, pattern: '^[A-Z]{3}$', example: EUR } }
+    date:
+      name: date
+      in: query
+      description: Optional historical date in YYYY-MM-DD. The provider may return the nearest preceding published rate.
+      schema: { type: string, format: date, example: '2025-12-31' }
+  responses:
+    BadRequest:
+      description: Invalid query parameters
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Conversion:
+      type: object
+      required: [amount, from, to, converted_amount, rate, rate_date, provider, retrieved_at]
+      properties:
+        amount: { type: string, example: '100.25' }
+        from: { type: string, example: USD }
+        to: { type: string, example: EUR }
+        converted_amount: { type: string, example: '87.5' }
+        rate: { type: string, example: '0.8728' }
+        rate_date: { type: string, format: date }
+        provider: { type: string, example: Frankfurter }
+        retrieved_at: { type: string, format: date-time }
+    BatchConversion:
+      type: object
+      properties:
+        from: { type: string }
+        amount: { type: string }
+        requested_date: { type: string }
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              to: { type: string }
+              conversion: { $ref: '#/components/schemas/Conversion' }
+              error: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
